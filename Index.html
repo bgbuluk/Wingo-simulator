@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Wingo 1 Menit</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+    .number {
+      font-size: 2rem;
+      margin: 10px;
+    }
+    .result {
+      font-size: 1.5rem;
+      margin: 15px 0;
+    }
+    .timer {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+    .prediction {
+      margin-top: 15px;
+      font-size: 1rem;
+      color: #00ff99;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Simulasi Wingo 1 Menit</h2>
+    <div class="number" id="numbers">- + - + -</div>
+    <div class="result" id="result">Hasil: -</div>
+    <div class="timer" id="timer">Timer: 60</div>
+    <div class="prediction" id="prediction">Prediksi AI: -</div>
+  </div>  <script>
+    let countdown = 60;
+    let history = [];
+
+    function generateResult() {
+      const a = Math.floor(Math.random() * 10);
+      const b = Math.floor(Math.random() * 10);
+      const c = Math.floor(Math.random() * 10);
+      const total = a + b + c;
+      const digit = total % 10;
+      const outcome = digit >= 5 ? "Besar" : "Kecil";
+
+      document.getElementById("numbers").innerText = `${a} + ${b} + ${c} = ${total}`;
+      document.getElementById("result").innerText = `Hasil: ${outcome}`;
+
+      // simpan ke histori
+      history.push(outcome);
+      if (history.length > 5) history.shift();
+
+      const prediksi = predictNext(history);
+      document.getElementById("prediction").innerText = `Prediksi AI: ${prediksi.value} (Confidence: ${prediksi.confidence}%)`;
+    }
+
+    function predictNext(history) {
+      const count = { Besar: 0, Kecil: 0 };
+      history.forEach((h) => count[h]++);
+      const prediksi = count.Besar >= count.Kecil ? "Besar" : "Kecil";
+      const total = count.Besar + count.Kecil;
+      const conf = Math.floor((count[prediksi] / total) * 100);
+      return { value: prediksi, confidence: conf };
+    }
+
+    function startTimer() {
+      setInterval(() => {
+        countdown--;
+        if (countdown <= 0) {
+          generateResult();
+          countdown = 60;
+        }
+        document.getElementById("timer").innerText = `Timer: ${countdown}`;
+      }, 1000);
+    }
+
+    generateResult();
+    startTimer();
+  </script></body>
+  </html>
